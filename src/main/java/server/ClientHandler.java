@@ -30,8 +30,6 @@ public class ClientHandler implements Runnable {
                     socket.getOutputStream(), true
             );
 
-            socket.setSoTimeout(60000);
-
         } catch (IOException e) {
             running = false;
         }
@@ -108,7 +106,8 @@ public class ClientHandler implements Runnable {
             return;
         }
 
-        if (name.isBlank() || name.contains("|")) {
+        if (name.isBlank() || name.contains("|")
+                || name.contains(":") || name.contains(";")) {
             sendMessage("ERROR|INVALID_NAME");
             return;
         }

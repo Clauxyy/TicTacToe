@@ -56,8 +56,9 @@ public class GameWindow extends JFrame {
         statusLabel = new JLabel("Not connected");
         bottomPanel.add(statusLabel, BorderLayout.NORTH);
 
-        informationArea = new JTextArea(5, 30);
+        informationArea = new JTextArea(8, 30);
         informationArea.setEditable(false);
+        informationArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
 
         bottomPanel.add(new JScrollPane(informationArea),
                 BorderLayout.CENTER);
@@ -141,9 +142,43 @@ public class GameWindow extends JFrame {
     }
 
     private void leaderboard() {
-        if (client.isConnected()) {
+        try {
+            if (!client.isConnected()) {
+                client.connect("localhost", 5000, this::handleMessage);
+            }
             client.sendMessage("LEADERBOARD");
+        } catch (Exception e) {
+            statusLabel.setText("Connection failed");
         }
+    }
+
+    private String formatLeaderboard(String data) {
+        if (data.isEmpty()) {
+            return "No players yet";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("%-3s %-15s %3s %3s %3s\n",
+                "#", "Name", "W", "L", "D"));
+
+        int rank = 1;
+
+        for (String entry : data.split(";")) {
+            if (entry.isEmpty()) {
+                continue;
+            }
+
+            String[] f = entry.split(":");
+
+            if (f.length < 4) {
+                continue;
+            }
+
+            sb.append(String.format("%-3d %-15s %3s %3s %3s\n",
+                    rank++, f[0], f[1], f[2], f[3]));
+        }
+
+        return sb.toString();
     }
 
     private void handleMessage(String message) {
@@ -200,7 +235,9 @@ public class GameWindow extends JFrame {
                 break;
 
             case "LEADERBOARD":
-                informationArea.setText(parts.length > 1 ? parts[1] : "");
+                informationArea.setText(
+                        formatLeaderboard(parts.length > 1 ? parts[1] : "")
+                );
                 break;
 
             case "GAME_LIST":
@@ -213,6 +250,7 @@ public class GameWindow extends JFrame {
 
             case "ERROR":
                 statusLabel.setText(message);
+                connectButton.setEnabled(true);
                 break;
 
             case "CONNECTION_LOST":

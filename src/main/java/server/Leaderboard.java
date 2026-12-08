@@ -21,6 +21,7 @@ public class Leaderboard {
     public synchronized String getRanking() {
         players.sort(
                 Comparator.comparingInt(Player::getWins).reversed()
+                        .thenComparingInt(Player::getLosses)
         );
 
         StringBuilder result = new StringBuilder();
@@ -34,7 +35,6 @@ public class Leaderboard {
                     .append(":")
                     .append(player.getDraws())
                     .append(";");
-
         }
 
         return result.toString();

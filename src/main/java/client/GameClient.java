@@ -18,6 +18,11 @@ public class GameClient {
     public void connect(String host, int port,
                         Consumer<String> listener) throws IOException {
 
+        if (connected) {
+            messageListener = listener;
+            return;
+        }
+
         socket = new Socket(host, port);
 
         input = new BufferedReader(
@@ -47,6 +52,10 @@ public class GameClient {
             }
 
         } catch (IOException e) {
+            // handled below
+        }
+
+        if (connected) {
             connected = false;
 
             if (messageListener != null) {
